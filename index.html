@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Employee Location Check-in</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a1d21;--muted:#6b7280;--line:#e3e6ea;--accent:#1d4ed8;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--card:#1b1e24;--text:#eceef1;--muted:#98a0ab;--line:#2c3038;--accent:#6b9bff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111317;--card:#1b1e24;--text:#eceef1;--muted:#98a0ab;--line:#2c3038;--accent:#6b9bff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:8px 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font-size:15px;cursor:pointer}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+select{width:100%;padding:14px;font-size:18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.btn{width:100%;padding:16px;margin-top:14px;font-size:18px;font-weight:600;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);font-size:15px;padding:12px}
+.btn:disabled{opacity:.6}
+.msg{margin-top:12px;font-size:15px;line-height:1.5}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.muted{color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+.row{border-top:1px solid var(--line);padding:10px 0}
+.row:first-child{border-top:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.code{font-weight:700;font-size:17px}
+.pill{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.in{color:var(--ok)}.out{color:var(--warn)}.none{color:var(--muted)}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
+.hist{font-size:13px;margin:6px 0 0;color:var(--muted)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📍 Location Check-in</h1>
+  <div class="tabs">
+    <button class="tab on" id="tEmp">Employee</button>
+    <button class="tab hide" id="tAdm">Dashboard (Malik)</button>
+  </div>
+
+  <div id="vEmp">
+    <div class="card">
+      <label for="code">Apna code chuniye (1 se 50)</label>
+      <select id="code"></select>
+      <button class="btn" id="send">📍 Meri location bhejo</button>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--text)"><input type="checkbox" id="auto"> Page khula rehne tak har 10 minute mein apne aap bhejo</label>
+      <div class="msg" id="msg"></div>
+      <button class="btn alt hide" id="wa">WhatsApp pe bhi bhejo</button>
+    </div>
+    <p class="muted">Aap din mein kitni bhi baar bhej sakte hain. Sirf button dabane par hi location jaati hai.</p>
+  </div>
+
+  <div id="vAdm" class="hide">
+    <div class="card">
+      <div class="top"><b>Office ki location</b><span class="muted" id="offState">set nahi hai</span></div>
+      <p class="muted">Office mein khade hokar ye button dabayein. Uske baad 200 meter ke andar wale Office, baaki Bahar dikhenge.</p>
+      <button class="btn alt" id="setOff">Yahi mere office ki location hai</button>
+      <div class="msg" id="offMsg"></div>
+    </div>
+    <div class="card">
+      <label for="day">Tareekh chuniye</label>
+      <input type="date" id="day" style="width:100%;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)">
+      <label for="only" style="margin-top:10px">Code</label>
+      <select id="only" style="font-size:16px;padding:12px"><option value="">Sabhi code</option></select>
+      <div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1"><label for="tfrom">Se (time)</label><input type="time" id="tfrom" style="width:100%;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)"></div><div style="flex:1"><label for="tto">Tak (time)</label><input type="time" id="tto" style="width:100%;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)"></div></div>
+    </div>
+    <div class="card" id="list"><span class="muted">Load ho raha hai...</span></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const sel = $('code');
+for (let i = 1; i <= 50; i++) { const o = document.createElement('option'); o.value = i; o.textContent = i; sel.appendChild(o); }
+
+let db = null, myId = null, office = null, last = null, canAdmin = false, unsub = null;
+const RADIUS = 200;
+
+function show(which) {
+  $('vEmp').classList.toggle('hide', which !== 'emp');
+  $('vAdm').classList.toggle('hide', which !== 'adm');
+  $('tEmp').classList.toggle('on', which === 'emp');
+  $('tAdm').classList.toggle('on', which === 'adm');
+}
+$('tEmp').onclick = () => show('emp');
+$('tAdm').onclick = () => show('adm');
+
+function mapLink(lat, lng) { return 'https://www.google.com/maps?q=' + lat + ',' + lng; }
+function dist(a, b, c, d) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(c - a), dLng = r(d - b);
+  const h = Math.sin(dLat / 2) * 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dLng / 2) * 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function getPos() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('Is device mein location support nahi hai'));
+    navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}
+function errText(e) {
+  if (e && e.code === 1) return 'Location ki permission band hai. Browser settings mein location allow karein.';
+  if (e && e.code === 3) return 'Location milne mein der lag gayi. Dobara try karein.';
+  return (e && e.message) || 'Location nahi mil paayi.';
+}
+function fmt(ts) { return new Date(ts).toLocaleString('hi-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+
+$('send').onclick = async () => {
+  const btn = $('send'), msg = $('msg');
+  btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Location le rahe hain...';
+  $('wa').classList.add('hide');
+  try {
+    const p = await getPos();
+    const rec = { code: Number(sel.value), lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy), ts: Date.now() };
+    last = rec;
+    const link = mapLink(rec.lat, rec.lng);
+    let saved = false, why = '';
+    if (db && myId) { try {
+      const ref = db.doc('checkins/' + myId);
+      const snap = await ref.get();
+      const old = snap.exists ? (snap.data().entries || []) : [];
+      await ref.set({ entries: [rec].concat(old).slice(0, 1500) });
+      saved = true; } catch (e) { saved = false; why = 'Error: ' + ((e && (e.code || e.message)) || 'unknown'); } } else { why = !db ? 'Database connect nahi hua, claude.ai mein login karke link kholein' : 'User id nahi mili'; }
+    msg.innerHTML = '';
+    const a = document.createElement('div');
+    a.className = saved ? 'ok' : 'bad';
+    a.textContent = saved ? '✅ Code ' + rec.code + ' ki location bhej di gayi (' + fmt(rec.ts) + ')' : '⚠️ Location mili, par save nahi ho paayi (' + why + '). Neeche WhatsApp se bhej dein.';
+    msg.appendChild(a);
+    const l = document.createElement('a'); l.href = link; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Map par dekhein';
+    msg.appendChild(l);
+    const acc = document.createElement('div'); acc.className = 'muted'; acc.textContent = 'Accuracy: lagbhag ' + rec.acc + ' meter';
+    msg.appendChild(acc);
+    $('wa').classList.remove('hide');
+  } catch (e) {
+    msg.className = 'msg bad'; msg.textContent = errText(e);
+  }
+  btn.disabled = false;
+};
+
+let tm = null;
+$('auto').onchange = e => {
+  clearInterval(tm);
+  if (e.target.checked) { $('send').click(); tm = setInterval(() => $('send').click(), 600000); }
+};
+$('wa').onclick = () => {
+  if (!last) return;
+  const t = 'Code ' + last.code + ' | ' + fmt(last.ts) + ' | Location: ' + mapLink(last.lat, last.lng);
+  window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+};
+
+$('setOff').onclick = async () => {
+  const m = $('offMsg'); m.className = 'msg'; m.textContent = 'Location le rahe hain...';
+  try {
+    const p = await getPos();
+    const o = { lat: p.coords.latitude, lng: p.coords.longitude, ts: Date.now() };
+    await db.doc('config/office').set(o);
+    office = o; m.className = 'msg ok'; m.textContent = '✅ Office location save ho gayi.';
+    paintOffice();
+  } catch (e) { m.className = 'msg bad'; m.textContent = errText(e); }
+};
+function paintOffice() { $('offState').textContent = office ? 'set hai ✅' : 'set nahi hai'; }
+
+let all = [];
+function dayStr(ts) { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function render(docs) {
+  if (docs) all = docs;
+  const box = $('list'); box.innerHTML = '';
+  const day = $('day').value || dayStr(Date.now());
+  const only = $('only').value;
+  const by = {};
+  const tf = ($('tfrom').value || '00:00').split(':'), tt = ($('tto').value || '23:59').split(':');
+  const base = new Date(day + 'T00:00:00').getTime();
+  const lo = base + (+tf[0] * 60 + +tf[1]) * 60000, hi = base + (+tt[0] * 60 + +tt[1]) * 60000 + 59999;
+  all.filter(d => d.ts >= lo && d.ts <= hi).forEach(d => { (by[d.code] = by[d.code] || []).push(d); });
+  const startDay = new Date(0);
+  for (let c = 1; c <= 50; c++) {
+    if (only && Number(only) !== c) continue;
+    const arr = by[c] || [];
+    const row = document.createElement('div'); row.className = 'row';
+    const top = document.createElement('div'); top.className = 'top';
+    const cd = document.createElement('span'); cd.className = 'code'; cd.textContent = 'Code ' + c;
+    const pill = document.createElement('span'); pill.className = 'pill';
+    if (!arr.length) { pill.classList.add('none'); pill.textContent = 'koi check-in nahi'; top.append(cd, pill); row.appendChild(top); box.appendChild(row); continue; }
+    const l = arr[0];
+    if (office) {
+      const inOff = dist(l.lat, l.lng, office.lat, office.lng) <= RADIUS;
+      pill.classList.add(inOff ? 'in' : 'out'); pill.textContent = inOff ? 'Office mein' : 'Bahar';
+    } else { pill.classList.add('none'); pill.textContent = 'office set karein'; }
+    top.append(cd, pill); row.appendChild(top);
+    const info = document.createElement('div'); info.className = 'muted';
+    info.textContent = 'Last: ' + fmt(l.ts) + ' | accuracy ' + l.acc + ' m | ';
+    const a = document.createElement('a'); a.href = mapLink(l.lat, l.lng); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Map';
+    info.appendChild(a); row.appendChild(info);
+    const today = arr.slice().sort((p, q) => p.ts - q.ts);
+    if (today.length >= 1) {
+      const dt = document.createElement('details'); dt.open = !!only;
+      const sm = document.createElement('summary'); sm.textContent = 'Raasta: ' + today.length + ' jagah (time ke hisaab se)';
+      dt.appendChild(sm);
+      today.forEach(x => {
+        const h = document.createElement('div'); h.className = 'hist';
+        h.textContent = new Date(x.ts).toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }) + ' | ' + (office ? (dist(x.lat, x.lng, office.lat, office.lng) <= RADIUS ? 'Office | ' : 'Bahar | ') : '');
+        const aa = document.createElement('a'); aa.href = mapLink(x.lat, x.lng); aa.target = '_blank'; aa.rel = 'noopener'; aa.textContent = 'Map';
+        h.appendChild(aa); dt.appendChild(h);
+      });
+      if (today.length >= 2) {
+        const pts = today.length > 10 ? today.filter((_, i) => i === 0 || i === today.length - 1 || i % Math.ceil(today.length / 8) === 0) : today;
+        const ra = document.createElement('a');
+        ra.href = 'https://www.google.com/maps/dir/' + pts.map(x => x.lat + ',' + x.lng).join('/'); ra.target = '_blank'; ra.rel = 'noopener'; ra.textContent = '🗺️ Poora raasta Google Maps par';
+        const rh = document.createElement('div'); rh.className = 'hist'; rh.appendChild(ra); dt.appendChild(rh);
+      }
+      row.appendChild(dt);
+    }
+    box.appendChild(row);
+  }
+}
+
+function startAdmin() {
+  $('tAdm').classList.remove('hide');
+  $('day').value = dayStr(Date.now());
+  for (let i = 1; i <= 50; i++) { const o = document.createElement('option'); o.value = i; o.textContent = 'Code ' + i; $('only').appendChild(o); }
+  $('tfrom').value = '10:00'; $('tto').value = '20:00';
+  $('day').onchange = () => render();
+  $('tfrom').onchange = () => render();
+  $('tto').onchange = () => render();
+  $('only').onchange = () => render();
+  db.doc('config/office').get().then(s => { if (s.exists) { office = s.data(); paintOffice(); } }).catch(() => {});
+  let cache = [];
+  unsub = db.collection('checkins').orderBy('ts', 'desc').limit(1000).onSnapshot(snap => {
+    cache = [];
+    snap.docs.forEach(d => { const x = (typeof d.data === 'function' ? d.data() : d) || {}; (x.entries || []).forEach(e => cache.push(e)); });
+    cache.sort((a, b) => b.ts - a.ts);
+    render(cache);
+  }, () => { $('list').textContent = 'Data load nahi ho paaya.'; });
+}
+
+(async () => {
+  try {
+    if (window.claude && claude.use) {
+      db = await claude.use('db');
+      const user = await claude.use('user');
+      canAdmin = user ? await user.canEdit() : false;
+      myId = user ? await user.id() : null;
+      if (db && canAdmin) startAdmin();
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
